@@ -11,7 +11,7 @@ import {
 	qualityGuard,
 	widthGuard,
 } from './options-guards';
-import { appendCustomHeaders } from './header';
+import { appendCustomHeaders, remoteHeaders } from './header';
 
 // TODO: inject from config.
 // parent path should be `image`
@@ -99,7 +99,7 @@ export default {
 
 		console.info('start fetch to: ', pathUrl.href);
 		const response = await fetch(pathUrl, {
-			headers: request.headers,
+			headers: remoteHeaders(request.headers),
 			signal: AbortSignal.timeout(REMOTE_TIME_OUT),
 		});
 		console.info('end fetch');

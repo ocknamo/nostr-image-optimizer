@@ -33,3 +33,21 @@ export function appendCustomHeaders(
 
 	return res;
 }
+
+/**
+ * Headers sent to the remote image server.
+ * Do not forward the others: they include the IP address of the viewer
+ * (`CF-Connecting-IP`) and may include cookies.
+ * @param headers
+ */
+export function remoteHeaders(headers: Headers): Headers {
+	const res = new Headers();
+	for (const name of ['Accept', 'User-Agent']) {
+		const value = headers.get(name);
+		if (value) {
+			res.set(name, value);
+		}
+	}
+
+	return res;
+}
