@@ -37,4 +37,19 @@ describe('index.ts', () => {
 		await waitOnExecutionContext(ctx);
 		expect(response.status).toMatchInlineSnapshot('400');
 	});
+
+	it('should not tell the remote server who is viewing', async () => {
+		const request = new IncomingRequest('http://example.com/image/width=100/https://test.jpg/a', {
+			headers: { 'CF-Connecting-IP': '192.0.2.1', 'X-Real-IP': '192.0.2.1', Cookie: 'a=b', 'User-Agent': 'test', Accept: 'image/webp' },
+		});
+		let sent: [string, string][] = [];
+		global.fetch = ((_: unknown, init: RequestInit) => {
+			sent = [...new Headers(init.headers)];
+			return { ok: false, status: 404 };
+		}) as any;
+		const ctx = createExecutionContext();
+		await worker.fetch(request, env, ctx);
+		await waitOnExecutionContext(ctx);
+		expect(sent).toEqual([['accept', 'image/webp'], ['user-agent', 'test']]);
+	});
 });
